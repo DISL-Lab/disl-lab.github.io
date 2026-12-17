@@ -526,7 +526,7 @@ html[data-theme="light"] .nav:not(.fixed){background:linear-gradient(rgba(255,25
     </div>
     <div class="bento">
       <div class="card c-count rv">
-        <div class="scope" role="group" aria-label="Statistics range"><button data-s="2026" class="on">2026</button><i>/</i><button data-s="all"><span class="t-en">All years</span><span class="t-ko">전체</span></button></div>
+        <div class="scope" role="group" aria-label="Statistics range"><button data-s="year" class="on" id="scopeYear"></button><i>/</i><button data-s="all"><span class="t-en">All years</span><span class="t-ko">전체</span></button></div>
         <div class="big">0</div>
         <p class="cap" id="statCap"></p>
         <div id="vbars"></div>
@@ -1024,10 +1024,11 @@ $("#vctl").onclick = () => { const v = $("#heroVideo"), p = v.paused; p ? v.play
   const years = accepted.map(p => p.year.slice(0, 4)).sort();
   const first = years[0], last = years[years.length - 1];
   const SCOPES = {
-    "2026": {list: PUBS.filter(p => p.year === "2026"), cap: T("papers accepted in 2026", "2026년 채택 논문")},
+    "year": {list: PUBS.filter(p => p.year === last), cap: T(`papers accepted in ${last}`, `${last}년 채택 논문`)},
     "all":  {list: accepted, cap: T(`accepted papers, ${first}–${last}`, `전체 채택 논문 (${first}–${last})`)}
   };
-  const big = $(".big"); let shownN = 0, started = false, scope = "2026", runId = 0;
+  const big = $(".big"); let shownN = 0, started = false, scope = "year", runId = 0;
+  $("#scopeYear").textContent = last;
   const countTo = n => {
     const id = ++runId;
     if (RM || !started) { big.textContent = n; shownN = n; return; }
@@ -1056,7 +1057,7 @@ $("#vctl").onclick = () => { const v = $("#heroVideo"), p = v.paused; p ? v.play
   }
   $$(".scope button").forEach(b => b.onclick = () => drawStats(b.dataset.s));
   big.textContent = "0";
-  drawStats("2026"); big.textContent = "0"; shownN = 0;
+  drawStats("year"); big.textContent = "0"; shownN = 0;
   const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.disconnect();
     started = true; drawStats(scope);
   }), {threshold:.4});
